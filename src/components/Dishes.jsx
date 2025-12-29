@@ -15,24 +15,6 @@ const Dishes = () => {
     orderType,
   } = useContext(ChefContext);
 
-  // const selectedCategoyItems = allDishes.filter(
-  //   (dish) => dish.category.toLowerCase() === category.toLowerCase()
-  // );
-
-  // const selectedOrderType = selectedCategoyItems.filter(
-  //   (item) =>
-  //     item.orderType.toLowerCase().toString() ===
-  //     orderType.toString().toLowerCase()
-  // );
-
-  // useEffect(() => {
-  //   setCategoryItems(selectedOrderType);
-  // }, [orderType]);
-
-  // useEffect(() => {
-  //   setCategoryItems(selectedCategoyItems);
-  // }, [category]);
-
   useEffect(() => {
     const selectedCategoyItems = allDishes.filter(
       (dish) => dish.category.toLowerCase() === category.toLowerCase()
