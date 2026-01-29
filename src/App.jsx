@@ -27,6 +27,7 @@ function App() {
   const [categoryItems, setCategoryItems] = useState([]);
   const [orderType, setOrderType] = useState("dine in");
   const [size, setSize] = useState("");
+  const [addDish, setAddDish] = useState([]);
 
   return (
     <ChefContext.Provider
@@ -49,6 +50,8 @@ function App() {
         setOrderType,
         size,
         setSize,
+        addDish,
+        setAddDish,
       }}
     >
       <Router>

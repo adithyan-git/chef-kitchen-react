@@ -28,7 +28,7 @@ const Home = () => {
                     animation: rotate 4s linear infinite;
                 }
             `}</style>
-      <div className="px-5 h-fit mb-5 sm:mb-20 sticky top-0 w-full   z-10 bg-[#252836]">
+      <div className="px-5 h-fit mb-5 sm:mb-20 sticky top-0 w-full   z-20 bg-[#252836]">
         <Header />
       </div>
       <div className=" px-5  w-full  h-full">

@@ -38,7 +38,7 @@ const Sidebar = () => {
             <div
               key={index}
               onClick={() => changeBgColor(tab.id)}
-              className={`w-fit md:w-full rounded-[7px] relative h-fit p-1 md:p-2.5 group ${
+              className={`w-fit md:w-full rounded-0 relative h-fit p-1 md:p-2.5 group ${
                 index === 0
                   ? "md:rounded-tr-0 md:rounded-tl-[7px] md:rounded-br-0 md:rounded-bl-[7px]"
                   : "md:rounded-l-[7px]"
@@ -55,7 +55,7 @@ const Sidebar = () => {
               ></div>
 
               <div
-                className={`group w-fit h-fit p-2 md:p-2.5 rounded-full md:rounded-xl ${
+                className={`group w-fit h-fit p-2 md:p-2.5 rounded-full  md:rounded-xl ${
                   bgColor === tab.id
                     ? "bg-[#252836] md:bg-[#F99147] shadow-[0px_0px_15px_0px] shadow-[#f99147be] text-white"
                     : "hover:bg-[#EB966A]/50"

@@ -113,10 +113,6 @@ const Header = () => {
                 <Link
                   onClick={() => {
                     setCategory(link.linkname);
-                    window.scrollTo({
-                      top: 100,
-                      behavior: "smooth",
-                    });
                   }}
                   className={`font-semibold max-sm:text-[10px] text-[14px]  ${
                     category.toLowerCase() === link.linkname.toLowerCase()

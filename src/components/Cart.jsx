@@ -7,55 +7,133 @@ import { IoMdAdd } from "react-icons/io";
 import { toast } from "react-toastify";
 
 const Cart = () => {
-  const { setClose, cartItems, setCartCount, allDishes } =
-    useContext(ChefContext);
+  const {
+    setClose,
+    cartItems,
+    setCartItems,
+    setCartCount,
+    allDishes,
+    setAllDishes,
+  } = useContext(ChefContext);
 
-  function incrementQuantity(id, index) {
+  const [categoryValue, setCategoryValue] = useState("dine in");
+  const sendValue = (value) => {
+    setCategoryValue(value);
+  };
+
+  var values = cartItems.filter(
+    (item) => item.orderType.toLowerCase() === categoryValue,
+  );
+  const [selectedValue, setSelectedValue] = useState(values);
+
+  useEffect(() => {
+    setSelectedValue(values);
+  }, [cartItems, sendValue]);
+  console.log("cart===", cartItems);
+
+  console.log("cate====", categoryValue);
+
+  console.log("values=====", selectedValue);
+
+  const incrementQuantity = (id, indexValue, size) => {
     const findDish = allDishes.find((dish) => dish.id === id);
-    cartItems[index].cartQuantity = cartItems[index].cartQuantity + 1;
+    const sameSizeItem = findDish.foodPortions.find(
+      (portion) => portion.size === size,
+    );
+    const price = sameSizeItem.priceValue;
 
-    const actualPrice = findDish.price;
-    cartItems[index].price = cartItems[index].price + actualPrice;
-  }
-
-  function decrementQuantity(id, index, size) {
-    const findDish = allDishes.find((dish) => dish.id === id);
-
-    cartItems[index].cartQuantity = cartItems[index].cartQuantity - 1;
-
-    const actualPrice = findDish.price;
-    cartItems[index].price = cartItems[index].price - actualPrice;
-    const quantity = cartItems[index].cartQuantity;
-    if (quantity === 0) {
-      cartItems.splice(index, 1);
-      toast.success("item deleted");
-
-      const findIndex = findDish.foodPortions.findIndex(
-        (portion) => portion.size === size
+    setCartItems((prev) => {
+      return prev.map((item) =>
+        item.id === id
+          ? {
+              ...item,
+              foodPortions: item.foodPortions.map((portion) =>
+                portion.size === size
+                  ? {
+                      ...portion,
+                      cartQuantity: portion.cartQuantity + 1,
+                      priceValue: portion.priceValue + price,
+                    }
+                  : portion,
+              ),
+            }
+          : item,
       );
-      findDish.foodPortions[findIndex].cartStatus = false;
-      setCartCount(cartItems.length);
-    }
+    });
+
+    // selectedValue[indexValue].foodPortions[index].cartQuantity =
+    //   selectedValue[indexValue].foodPortions[index].cartQuantity + 1;
+
+    // setSelectedValue(selectedValue);
+
+    // console.log(findDish);
+    // findDish.foodPortions[indexValue].cartQuantity =
+    //   findDish.foodPortions[indexValue].cartQuantity + 1;
+    // const index = findDish.foodPortions.findIndex((item) => item.size === size);
+    // const actualPrice = findDish.price;
+    // console.log(selectedValue[index]);
+
+    // selectedValue[index].cartQuantity = selectedValue[index].cartQuantity + 1;
+    // selectedValue[index].price = selectedValue[index].price + actualPrice;
+    // setCartItems(selectedValue);
+  };
+  var itemid;
+  function decrementQuantity(id, indexValue, size) {
+    const findDish = allDishes.find((dish) => dish.id === id);
+    itemid = id;
+    const sameSizeItem = findDish.foodPortions.find(
+      (portion) => portion.size === size,
+    );
+    var quantity;
+    const price = sameSizeItem.priceValue;
+    setCartItems((prev) => {
+      return prev.map((item) =>
+        item.id === id
+          ? {
+              ...item,
+              foodPortions: item.foodPortions.map((portion) =>
+                portion.size === size
+                  ? {
+                      ...portion,
+                      cartQuantity: portion.cartQuantity - 1,
+                      priceValue: portion.priceValue - price,
+                    }
+                  : portion,
+              ),
+            }
+          : item,
+      );
+    });
   }
 
   const deleteItem = (id, indexValue, size) => {
     const sameItem = allDishes.find((item) => item.id === id);
-    const index = sameItem.foodPortions.findIndex(
-      (portion) => portion.size === size
-    );
-    sameItem.foodPortions[index].cartStatus = false;
-    cartItems.splice(indexValue, 1);
-    toast.success("item deleted");
+    console.log("id===", id);
+    console.log("...all===", allDishes);
+
+    setCartItems((prev) => {
+      return prev.filter(
+        (item) => !(item.id === id && item.selectedSize === size),
+      );
+    });
     setCartCount(cartItems.length);
-  };
 
-  const [categoryValue, setCategoryValue] = useState("dine in");
+    setAllDishes((prev) =>
+      prev.map((item) =>
+        item.id === id
+          ? {
+              ...item,
+              foodPortions: item.foodPortions.map((portion) =>
+                portion.size === size
+                  ? { ...portion, cartStatus: false }
+                  : portion,
+              ),
+            }
+          : item,
+      ),
+    );
 
-  const selectedValue = cartItems.filter(
-    (item) => item.orderType.toLowerCase() === categoryValue?.toLowerCase()
-  );
-  const sendValue = (value) => {
-    setCategoryValue(value);
+    toast.success("item deleted");
   };
 
   const [price, setPrice] = useState(0);
@@ -64,8 +142,13 @@ const Cart = () => {
   function totalPrice() {
     var total = 0;
     for (let i = 0; i < selectedValue.length; i++) {
-      total = selectedValue[i].price + total;
+      selectedValue[i].foodPortions.map((portion) =>
+        portion.size === selectedValue[i].selectedSize
+          ? (total = portion.priceValue + total)
+          : null,
+      );
     }
+
     setPrice((discount / 100) * total);
   }
 
@@ -133,92 +216,96 @@ const Cart = () => {
           </div>
         </div>
         <div className=" flex-1  overflow-y-scroll no-scrollbar">
-          {selectedValue.length !== 0
-            ? selectedValue.map((item, index) => (
-                <div className="w-full h-fit mb-5 " key={index}>
-                  <div className="flex w-full gap-10 items-center justify-between">
-                    <div className="flex-1">
-                      <div className="flex w-full items-center justify-between">
-                        <div className="w-full flex gap-2">
-                          <div>
-                            <img
-                              src={item.img}
-                              alt="img"
-                              className="w-6 h-6 sm:w-[45.33px] sm:h-[41.14px] object-cover rounded-full"
-                            />
-                          </div>
-                          <div>
-                            <p className="text-white font-barlow font-medium text-[11px] sm:text-[14px] max-w-[10ch] truncate">
-                              {item.recipeName}
-                            </p>
-                            <p className="text-[#ABBBC2] font-barlow font-medium text-[10px] sm:text-[12px]">
-                              {item.selectedSize}
-                            </p>
-                            <p className="text-[#ABBBC2] font-barlow font-medium text-[10px] sm:text-[12px]">
-                              <span className="mr-1">$</span>
-                              {item.price}
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className=" h-12 flex justify-center items-center">
-                          <div
-                            onClick={() =>
-                              decrementQuantity(
-                                item.id,
-                                index,
-                                item.selectedSize
-                              )
-                            }
-                            className="flex bg-[#F99147] justify-center cursor-pointer items-center shrink-0 rounded-sm border-2 border-[#2D303E] h-6 w-5"
-                          >
-                            <LuMinus className="text-white text-[10px] sm:text-[14px]" />
-                          </div>
-                          <div className="w-5 h-12 flex justify-center items-center">
-                            <p className="text-white font-barlow font-medium text-[11px] sm:text-[16px] select-none">
-                              {item.cartQuantity}
-                            </p>
-                          </div>
-                          <div
-                            onClick={() => incrementQuantity(item.id, index)}
-                            className="flex cursor-pointer bg-[#F99147] justify-center items-center shrink-0 rounded-sm border-2 border-[#2D303E] h-6 w-5"
-                          >
-                            <IoMdAdd className="text-white text-[10px] sm:text-[14px]" />
-                          </div>
-                        </div>
+          {selectedValue.map((item, index) => (
+            <div className="w-full h-fit mb-5 " key={index}>
+              <div className="flex w-full gap-10 items-center justify-between">
+                <div className="flex-1">
+                  <div className="flex w-full items-center justify-between">
+                    <div className="w-full flex gap-2">
+                      <div>
+                        <img
+                          src={item.img}
+                          alt="img"
+                          className="w-6 h-6 sm:w-[45.33px] sm:h-[41.14px] object-cover rounded-full"
+                        />
+                      </div>
+                      <div>
+                        <p className="text-white font-barlow font-medium text-[11px] sm:text-[14px] max-w-[10ch] truncate">
+                          {item.recipeName}
+                        </p>
+                        <p className="text-[#ABBBC2] font-barlow font-medium text-[10px] sm:text-[12px]">
+                          {item.selectedSize}
+                        </p>
+                        <p className="text-[#ABBBC2] font-barlow font-medium text-[10px] sm:text-[12px]">
+                          <span className="mr-1">$</span>
+                          {item.selectedSizeValue}
+                        </p>
                       </div>
                     </div>
 
-                    <div className="flex gap-10 items-center w-12 h-12 justify-center">
-                      <p className="select-none text-white font-barlow font-medium text-[11px] sm:text-[16px]">
-                        {item.price}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex justify-between gap-10 mt-2.5">
-                    <div className="flex-1 select-none">
-                      <input
-                        type="text"
-                        placeholder="Order Note..."
-                        className=" font-barlow outline-0 font-normal text-[14px] text-[#889898] w-full h-10 sm:h-12 rounded-lg bg-[#2D303E] border border-[#393C49] pl-5"
-                      />
-                    </div>
-
-                    <div className="rainbow relative shrink-0 group w-12 h-10 sm:h-12 rounded-lg p-0.5 cursor-pointer overflow-hidden">
+                    <div className=" h-12 flex justify-center items-center">
                       <div
-                        className="flex items-center justify-center w-full h-full rounded-md bg-[#1F1D2B] group-hover:bg-[#F99147] transition duration-700"
                         onClick={() =>
-                          deleteItem(item.id, index, item.selectedSize)
+                          decrementQuantity(item.id, index, item.selectedSize)
                         }
+                        className="flex bg-[#F99147] justify-center cursor-pointer items-center shrink-0 rounded-sm border-2 border-[#2D303E] h-6 w-5"
                       >
-                        <MdOutlineDeleteOutline className="text-[15px] sm:text-[20px] text-[#F99147] group-hover:text-white duration-700" />
+                        <LuMinus className="text-white text-[10px] sm:text-[14px]" />
+                      </div>
+                      <div className="w-5 h-12 flex justify-center items-center">
+                        <p className="text-white font-barlow font-medium text-[11px] sm:text-[16px] select-none">
+                          {item.foodPortions.map((portion) =>
+                            portion.size === item.selectedSize
+                              ? portion.cartQuantity
+                              : "",
+                          )}
+                        </p>
+                      </div>
+                      <div
+                        onClick={() =>
+                          incrementQuantity(item.id, index, item.selectedSize)
+                        }
+                        className="flex cursor-pointer bg-[#F99147] justify-center items-center shrink-0 rounded-sm border-2 border-[#2D303E] h-6 w-5"
+                      >
+                        <IoMdAdd className="text-white text-[10px] sm:text-[14px]" />
                       </div>
                     </div>
                   </div>
                 </div>
-              ))
-            : "no items found"}
+
+                <div className="flex gap-10 items-center w-12 h-12 justify-center">
+                  <p className="select-none text-white font-barlow font-medium text-[11px] sm:text-[16px]">
+                    {item.foodPortions.map((portion) =>
+                      portion.size === item.selectedSize
+                        ? portion.priceValue
+                        : "",
+                    )}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex justify-between gap-10 mt-2.5">
+                <div className="flex-1 select-none">
+                  <input
+                    type="text"
+                    placeholder="Order Note..."
+                    className=" font-barlow outline-0 font-normal text-[14px] text-[#889898] w-full h-10 sm:h-12 rounded-lg bg-[#2D303E] border border-[#393C49] pl-5"
+                  />
+                </div>
+
+                <div className="rainbow relative shrink-0 group w-12 h-10 sm:h-12 rounded-lg p-0.5 cursor-pointer overflow-hidden">
+                  <div
+                    className="flex items-center justify-center w-full h-full rounded-md bg-[#1F1D2B] group-hover:bg-[#F99147] transition duration-700"
+                    onClick={() =>
+                      deleteItem(item.id, index, item.selectedSize)
+                    }
+                  >
+                    <MdOutlineDeleteOutline className="text-[15px] sm:text-[20px] text-[#F99147] group-hover:text-white duration-700" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
         <div className=" border-t border-[#393C49] pt-6">
           <div>

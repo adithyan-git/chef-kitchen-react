@@ -46,15 +46,15 @@ const Welcome = () => {
       >
         <div className="absolute inset-0 bg-black/70"></div>
         <div className="relative h-full w-full flex flex-col justify-center items-center z-50">
-          <div className="max-w-[402px] items-center w-full h-fit flex flex-col  ">
-            <div className="max-w-[328px] relative w-full h-fit bg-[#0000008a]  rounded-xl p-5 shadow-[-6px_6px_5px_0px] shadow-[#FFFFFF40]">
+          <div className=" max-w-[402px]  items-center w-full h-fit flex flex-col  ">
+            <div className="max-w-[300px]  relative w-full h-fit bg-[#0000008a]  rounded-xl p-5 shadow-[-6px_6px_5px_0px] shadow-[#FFFFFF40]">
               <img
                 src={welcomeimg}
                 alt="img"
-                className="w-full h-[200px] sm:h-[300px] object-contain"
+                className="w-full h-[200px] sm:h-[250px] object-contain"
               />
               <div className="rainbow  w-fit h-fit left-[50%] translate-x-[-50%] top-[50%] translate-y-[-50%] absolute rounded-full  ">
-                <div className=" select-none   flex flex-col justify-center items-center w-[100px] h-[100px]   sm:w-[142.31155395507812px] sm:h-[142.31155395507812px]   backdrop-blur-3xl rounded-full">
+                <div className=" select-none   flex flex-col justify-center items-center w-[100px] h-[100px]   sm:w-[130px] sm:h-[130px]   backdrop-blur-3xl rounded-full">
                   <img
                     src={welcomelogo}
                     alt="img"
@@ -64,17 +64,17 @@ const Welcome = () => {
               </div>
             </div>
             <div className="w-fit h-fit">
-              <h6 className="font-normal mt-5 mb-2 text-xl sm:text-3xl bg-[linear-gradient(to_bottom,#EFEFF1,#EFEFF18C)] bg-clip-text text-transparent">
+              <h6 className="font-normal mt-5 mb-2 text-xl sm:text-[25px] bg-[linear-gradient(to_bottom,#EFEFF1,#EFEFF18C)] bg-clip-text text-transparent">
                 Welcome to Chef Kitchen
               </h6>
-              <p className="max-w-[370px] w-full  text-[11px] sm:text-[16px] text-[#FFFFFF99] font-montserrat">
+              <p className="max-w-[370px] w-full  text-[11px] sm:text-[14px] text-[#FFFFFF99] font-montserrat">
                 Check out the awesome food experience! It's super fresh, quick,
                 and oh-so tasty!
               </p>
             </div>
             <Link
               to="/home"
-              className="hover:border hover:border-[#F99147] after:content-[''] overflow-hidden relative after:absolute after:left-[50%] after:translate-x-[-50%]  after:top-0 after:w-0 after:h-full after:duration-1000 hover:text-[#F99147] after:z-[-1] z-10 hover:after:bg-black hover:after:w-full  mt-10 max-w-[370px] w-full h-[35px] sm:h-[54px] rounded-[7.27px] flex justify-center items-center text-[11px] sm:text-[16px] text-[#FEFEFE] font-montserrat bg-[#F99147]"
+              className="hover:border hover:border-[#F99147] after:content-[''] overflow-hidden relative after:absolute after:left-[50%] after:translate-x-[-50%]  after:top-0 after:w-0 after:h-full after:duration-1000 hover:text-[#F99147] after:z-[-1] z-10 hover:after:bg-black hover:after:w-full  mt-5 max-w-[370px] w-full h-[35px] sm:h-[50px] rounded-[7.27px] flex justify-center items-center text-[11px] sm:text-[14px] text-[#FEFEFE] font-montserrat bg-[#F99147]"
             >
               Explore Menu
             </Link>
